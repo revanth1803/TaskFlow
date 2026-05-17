@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reports - TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .chart-container { display: flex; gap: 40px; margin-bottom: 40px; }
+    .chart-box { flex: 1; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 20px; height: 200px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+    .bar { width: 40px; background: var(--accent-indigo); border-radius: 4px 4px 0 0; transition: 0.3s; position: relative; }
+    .bar-label { position: absolute; bottom: -25px; width: 100%; text-align: center; color: var(--text-secondary); font-size: 12px; }
+    .donut-chart { position: relative; width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(var(--accent-green) 70%, var(--accent-indigo) 0); display: flex; align-items: center; justify-content: center; }
+    .donut-hole { width: 150px; height: 150px; border-radius: 50%; background: var(--bg-primary); backdrop-filter: blur(16px); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2>Productivity Reports</h2>
+        
+        <div class="chart-container">
+          <div class="glass-card chart-box">
+            <h3>Sprint Velocity (Last 6 sprints)</h3>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+          <div class="glass-card chart-box">
+            <h3>Task Split</h3>
+            <div class="donut-chart"><div class="donut-hole"></div></div>
+            <div style="margin-top: 20px; display:flex; gap: 20px;">
+              <div><span style="display:inline-block; width:12px;height:12px; background:var(--accent-green); margin-right:5px;"></span> Done</div>
+              <div><span style="display:inline-block; width:12px;height:12px; background:var(--accent-indigo); margin-right:5px;"></span> Pending</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    initLayout('reports');
+    const sprintData = [40, 55, 45, 60, 75, 65];
+    let html = '';
+    sprintData.forEach((val, i) => {
+      html += `<div class="bar" style="height: ${val}%"><div class="bar-label">S${i+1}</div></div>`;
+    });
+    document.getElementById('barChart').innerHTML = html;
+  </script>
+</body>
+</html>

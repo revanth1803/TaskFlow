@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Tasks - TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2>My Task Board</h2>
+        
+        <div class="board">
+          <div class="column">
+            <h3>To Do</h3>
+            <div id="todoList"></div>
+          </div>
+          <div class="column">
+            <h3>In Progress</h3>
+            <div id="inProgressList"></div>
+          </div>
+          <div class="column">
+            <h3>Done</h3>
+            <div id="doneList"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    initLayout('tasks');
+
+    async function loadTasks() {
+      const res = await apiCall('/tasks');
+      if(res.success) {
+        const tasks = res.data;
+        const renderTasks = (status, nextActionLabel, actionStatus) => tasks.filter(t => t.status === status).map(t => `
+          <div class="task-card">
+            <div class="task-title">${t.title}</div>
+            <div class="task-desc">${t.description}</div>
+            <div style="margin-bottom:10px;">
+              ${t.requiredSkills.map(s => `<span class="badge badge-cyan">${s}</span>`).join('')}
+            </div>
+            <div style="display:flex; justify-content: space-between; align-items:center;">
+              <small style="color:var(--text-secondary)">Due: ${new Date(t.deadline).toLocaleDateString()}</small>
+              ${nextActionLabel ? `<button class="btn-sm" onclick="updateTaskStatus('${t._id}', '${actionStatus}')">${nextActionLabel}</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('todoList').innerHTML = renderTasks('To Do', 'Start', 'In Progress');
+        document.getElementById('inProgressList').innerHTML = renderTasks('In Progress', 'Done', 'Done');
+        document.getElementById('doneList').innerHTML = renderTasks('Done', null, null);
+      }
+    }
+
+    async function updateTaskStatus(taskId, status) {
+      const res = await apiCall(`/tasks/${taskId}/status`, 'PUT', { status });
+      if(res.success) {
+        showToast('Task updated!');
+        loadTasks();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadTasks);
+  </script>
+</body>
+</html>

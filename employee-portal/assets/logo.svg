@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80" fill="none">
+  <defs>
+    <linearGradient id="tfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark rounded square box with cyan border glow -->
+  <rect x="4" y="4" width="72" height="72" rx="16" ry="16"
+    fill="url(#boxGrad)" stroke="#22d3ee" stroke-width="1.5" opacity="0.9"/>
+
+  <!-- TF text inside the box -->
+  <text x="40" y="53" text-anchor="middle"
+    font-family="Inter, Arial, sans-serif"
+    font-size="32" font-weight="800" letter-spacing="-1"
+    fill="url(#tfGrad)" filter="url(#glow)">TF</text>
+
+  <!-- TaskFlow text to the right -->
+  <text x="98" y="51" text-anchor="start"
+    font-family="Inter, Arial, sans-serif"
+    font-size="30" font-weight="700" letter-spacing="-0.5"
+    fill="url(#textGrad)" filter="url(#glow)">TaskFlow</text>
+</svg>

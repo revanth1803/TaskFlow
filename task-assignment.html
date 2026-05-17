@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Assignment - TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2 class="text-cyan">Task Assignment & Auto-Assign Logic</h2>
+        
+        <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+          <div class="glass-card" style="flex: 1; min-width: 300px;">
+            <h3>Create New Task</h3>
+            <form id="createTaskForm">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="t-title" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="t-desc" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Priority</label>
+                <select id="t-priority" class="form-control">
+                  <option value="HIGH">HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="URGENT">URGENT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Deadline</label>
+                <input type="date" id="t-deadline" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Required Skills (comma separated)</label>
+                <input type="text" id="t-skills" class="form-control" placeholder="e.g. React, Node.js">
+              </div>
+              <button type="submit" class="btn-primary">Create & Auto-Assign</button>
+            </form>
+          </div>
+          
+          <div class="glass-card" style="flex: 1; min-width: 300px; display:none;" id="assignmentPanel">
+            <h3>ML Match Results</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Top 3 candidates based on skills, experience, and score.</p>
+            <div id="candidatesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    initLayout('task');
+    let currentTaskId = null;
+
+    document.getElementById('createTaskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('t-title').value,
+        description: document.getElementById('t-desc').value,
+        priority: document.getElementById('t-priority').value,
+        deadline: document.getElementById('t-deadline').value,
+        requiredSkills: document.getElementById('t-skills').value.split(',').map(s=>s.trim()).filter(s=>s)
+      };
+
+      const res = await apiCall('/tasks', 'POST', payload);
+      if(res.success) {
+        showToast('Task Created. Running ML Engine...');
+        currentTaskId = res.data._id;
+        fetchMatches(currentTaskId);
+      } else {
+        showToast(res.error, 'error');
+      }
+    });
+
+    async function fetchMatches(taskId) {
+      const res = await apiCall(`/tasks/auto-assign/${taskId}`);
+      if(res.success) {
+        document.getElementById('assignmentPanel').style.display = 'block';
+        let html = '';
+        res.data.forEach((match, index) => {
+          html += `
+            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid ${index === 0 ? 'var(--accent-green)' : 'rgba(255,255,255,0.1)'}">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong>${match.employee.user.name}</strong>
+                <span class="badge badge-green">Match: ${match.skillMatch}%</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-secondary);">Score: ${match.finalScore} | Exp: ${match.employee.experience} yrs</p>
+              <button onclick="confirmAssign('${match.employee.user._id}', ${match.skillMatch})" class="btn-success" style="margin-top: 10px; width: 100%;">Confirm</button>
+            </div>
+          `;
+        });
+        document.getElementById('candidatesList').innerHTML = html;
+      }
+    }
+
+    async function confirmAssign(empId, skillMatch) {
+      const res = await apiCall(`/tasks/${currentTaskId}/assign`, 'PUT', { employeeId: empId, assignmentReason: { skillMatch, msg: 'Assigned via ML from Admin' } });
+      if(res.success) {
+        showToast('Task assigned successfully!');
+        document.getElementById('assignmentPanel').style.display = 'none';
+        document.getElementById('createTaskForm').reset();
+      }
+    }
+  </script>
+</body>
+</html>

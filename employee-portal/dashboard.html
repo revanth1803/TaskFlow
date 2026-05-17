@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Employee Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2>Welcome back, <span id="welcomeName" class="text-green"></span></h2>
+        
+        <div class="stats-grid" style="margin-top:30px;">
+          <div class="glass-card stat-card">
+            <h3>My Tasks</h3>
+            <div class="value" id="stat-my-tasks">0</div>
+          </div>
+          <div class="glass-card stat-card">
+            <h3>Completed</h3>
+            <div class="value text-cyan" id="stat-completed">0</div>
+          </div>
+          <div class="glass-card stat-card">
+            <h3>In Progress</h3>
+            <div class="value text-indigo" id="stat-progress">0</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 40px;">
+          <div class="glass-card" style="flex: 2;">
+            <h3>Upcoming Deadlines</h3>
+            <div id="deadlinesList" style="margin-top: 20px;">Loading...</div>
+          </div>
+          <div class="glass-card" style="flex: 1;">
+            <h3>Notifications</h3>
+            <p style="color: var(--text-secondary); margin-top:20px;">No new notifications</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      initLayout('dashboard');
+      const user = JSON.parse(localStorage.getItem('user'));
+      document.getElementById('welcomeName').innerText = user.name;
+      
+      const statsRes = await apiCall('/dashboard/stats');
+      if(statsRes.success) {
+        document.getElementById('stat-my-tasks').innerText = statsRes.data.myTasks;
+      }
+
+      const tasksRes = await apiCall('/tasks');
+      if(tasksRes.success) {
+        const tasks = tasksRes.data;
+        const comp = tasks.filter(t => t.status === 'Done').length;
+        const prog = tasks.filter(t => t.status === 'In Progress').length;
+        document.getElementById('stat-completed').innerText = comp;
+        document.getElementById('stat-progress').innerText = prog;
+
+        let html = '';
+        const upcoming = tasks.filter(t => t.status !== 'Done').slice(0, 5);
+        if(upcoming.length === 0) html = '<p style="color:var(--text-secondary)">No upcoming tasks.</p>';
+        upcoming.forEach(t => {
+          html += `
+            <div style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between;">
+              <div>
+                <strong style="color: #fff;">${t.title}</strong>
+                <div style="font-size: 13px; color: var(--text-secondary);">${new Date(t.deadline).toLocaleDateString()}</div>
+              </div>
+              <div><span class="badge badge-cyan">${t.priority}</span></div>
+            </div>
+          `;
+        });
+        document.getElementById('deadlinesList').innerHTML = html;
+      }
+    });
+  </script>
+</body>
+</html>

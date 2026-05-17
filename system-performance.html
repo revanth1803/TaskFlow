@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>System Performance - TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2>System Performance</h2>
+        
+        <div class="stats-grid">
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>ML Accuracy</h3>
+            <div class="value text-cyan">90%</div>
+          </div>
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>Task Completion</h3>
+            <div class="value text-green">80%</div>
+          </div>
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>Skill Match</h3>
+            <div class="value text-indigo">94%</div>
+          </div>
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>On-Time</h3>
+            <div class="value text-green">74%</div>
+          </div>
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>Team Efficiency</h3>
+            <div class="value text-cyan">87%</div>
+          </div>
+          <div class="glass-card stat-card" style="text-align:center">
+            <h3>Uptime</h3>
+            <div class="value text-green">97%</div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3>Priority Task Board</h3>
+          <div class="board">
+            <div class="column">
+              <h3>To Do</h3>
+              <div id="todoList"></div>
+            </div>
+            <div class="column">
+              <h3>In Progress</h3>
+              <div id="inProgressList"></div>
+            </div>
+            <div class="column">
+              <h3>Done</h3>
+              <div id="doneList"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    initLayout('performance');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const res = await apiCall('/tasks');
+      if(res.success) {
+        const tasks = res.data;
+        const renderTasks = (status) => tasks.filter(t => t.status === status).map(t => `
+          <div class="task-card">
+            <div class="task-title">${t.title}</div>
+            <div class="task-desc">${t.description.substring(0, 50)}...</div>
+            <span class="badge ${t.priority === 'URGENT' ? 'badge-cyan' : 'badge-indigo'}">${t.priority}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('todoList').innerHTML = renderTasks('To Do');
+        document.getElementById('inProgressList').innerHTML = renderTasks('In Progress');
+        document.getElementById('doneList').innerHTML = renderTasks('Done');
+      }
+    });
+  </script>
+</body>
+</html>

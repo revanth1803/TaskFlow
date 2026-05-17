@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+      <div id="topbar-container"></div>
+      <div class="content-area">
+        <h2>Dashboard Overview</h2>
+        
+        <div class="stats-grid">
+          <div class="glass-card stat-card">
+            <h3>Total Employees</h3>
+            <div class="value" id="stat-emp">0</div>
+          </div>
+          <div class="glass-card stat-card">
+            <h3>Tasks Created</h3>
+            <div class="value text-cyan" id="stat-tasks">0</div>
+          </div>
+          <div class="glass-card stat-card">
+            <h3>Completion Rate</h3>
+            <div class="value text-green" id="stat-completion">0%</div>
+          </div>
+          <div class="glass-card stat-card">
+            <h3>Auto-Assigned (ML)</h3>
+            <div class="value" style="color: #f59e0b" id="stat-auto">0</div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3>Recent Activity</h3>
+          <div id="recentActivity" style="margin-top: 20px; color: var(--text-secondary)">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      initLayout('dashboard');
+      
+      const res = await apiCall('/dashboard/stats');
+      if(res.success) {
+        document.getElementById('stat-emp').innerText = res.data.totalEmployees;
+        document.getElementById('stat-tasks').innerText = res.data.totalTasks;
+        document.getElementById('stat-completion').innerText = res.data.completionRate + '%';
+        document.getElementById('stat-auto').innerText = res.data.autoAssignedTasks;
+      }
+
+      const tasksRes = await apiCall('/tasks');
+      if(tasksRes.success) {
+        let html = '';
+        const recent = tasksRes.data.slice(0, 5);
+        if(recent.length === 0) html = 'No recent tasks.';
+        
+        recent.forEach(t => {
+          html += `
+            <div style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05)">
+              <span class="badge ${t.status === 'Done' ? 'badge-green' : 'badge-indigo'}">${t.status}</span>
+              <strong style="color: #fff; margin-left: 10px;">${t.title}</strong>
+              <small style="float: right">Assigned to: ${t.assignedTo ? t.assignedTo.name : 'Unassigned'}</small>
+            </div>
+          `;
+        });
+        document.getElementById('recentActivity').innerHTML = html;
+      }
+    });
+  </script>
+</body>
+</html>
